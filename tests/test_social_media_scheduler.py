@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pandas as pd
-from src.modules.social_media_scheduler.engine import SocialMediaSchedulerEngine
+from src.social_media_scheduler.engine import SocialMediaSchedulerEngine
 
 
 def test_calendar_generation_basic():
