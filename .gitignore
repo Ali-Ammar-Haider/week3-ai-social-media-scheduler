@@ -25,3 +25,6 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Cached ML artifacts (regenerated automatically on run)
+models/*.joblib

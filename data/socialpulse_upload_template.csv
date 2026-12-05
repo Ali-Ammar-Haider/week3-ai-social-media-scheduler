@@ -1,0 +1,4 @@
+post_id,published_at,platform,topic,content_type,tone,target_audience,caption_text,hashtags,follower_count_at_post,impressions,reach,likes,comments,shares,saves,clicks,is_sponsored
+POST-001,2026-03-02 09:00:00,LinkedIn,Python Basics,Carousel,Professional,University Students,Master Python loops and functions with 1-on-1 guidance. Which concept do you find trickiest? Join our live session today!,#PythonProgramming #LearnPython #EdTech,12000,4800,3900,185,24,31,42,76,0
+POST-002,2026-03-03 19:00:00,Instagram,AI Tools,Video/Reel,Friendly,Coding Beginners,Work smarter with 3 AI study workflows you can try tonight. Save this post for later!,#AITools #ProductivityHacks #OnlineLearning,15200,7200,6100,340,38,64,95,110,0
+POST-003,2026-03-04 13:00:00,X (Twitter),Interview Preparation,Text Post,Motivational,University Students,Don't memorize code—master problem-solving patterns. Practice mock interviews weekly!,#InterviewPrep #CodingInterviews,6800,2100,1800,52,7,14,9,28,0

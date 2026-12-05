@@ -1,72 +1,78 @@
-# 📅 AI Social Media Scheduler & Caption Generator
+# 📊 SocialPulse AI – Intelligent Social Media Analytics & Marketing Optimization Platform
 
-An AI-powered social media content planning prototype developed during my **SafeX Solutions Summer Internship — Week 3**.
+An upgraded, university-level Data Science and Machine Learning system built on top of the **AI Social Media Scheduler & Caption Generator** originally developed during my **SafeX Solutions Summer Internship (Week 3)** for **LearnHub Academy**.
 
-The system generates a **7-day social media campaign** for an online tutoring platform, including platform-specific captions, hashtags, image-generation prompts, optimal posting times, character-limit auditing, interactive editing, and export functionality.
+**SocialPulse AI** combines descriptive social engagement analytics, leakage-free Machine Learning engagement prediction, data-driven posting time optimization, unsupervised content archetype clustering, model-guided marketing recommendations, and the preserved 7-day AI campaign scheduler inside an interactive Streamlit & Plotly dashboard.
 
-## 🎯 Business Problem
+---
 
-Online tutoring platforms often spend significant time creating platform-specific social media content manually.
+## 🎯 Project Evolution & Preserved Capabilities
 
-This can result in:
+| Layer | Capabilities |
+| :--- | :--- |
+| **Preserved Core Scheduler** | 7-day content calendar generation, platform-specific captions (LinkedIn, Instagram, Facebook, X/Twitter), 4 tones, topic hashtags, DALL-E/Midjourney image prompts, automated character-limit auditing, interactive day-tab caption editor, CSV/JSON export, simulated publishing queue, and social API integration proposal. |
+| **New Data Science & ML Platform** | Historical engagement analytics (KPIs, trends, platform/format/topic breakdowns), Empirical-Bayes Day × Hour posting heatmap, K-Means post archetype segmentation, chronological ML engagement regression & tier classification (`Ridge`, `Random Forest`, `HistGradientBoosting`, `Logistic Regression`), Permutation Feature Importance, live What-If simulator, and BYOD CSV upload with template. |
 
-- High content creation effort
-- Inconsistent posting schedules
-- Platform-specific formatting issues
-- Character-limit violations
-- Difficulty maintaining a consistent content strategy
+---
 
-## 💡 Solution
+## 📁 Dataset Strategy & Data Integrity
 
-The **AI Social Media Scheduler & Caption Generator** automates the content-planning workflow by generating a structured 7-day campaign based on:
+SocialPulse AI enforces strict transparency between **real public benchmark data**, **simulated prototype data**, and **user-uploaded data**:
 
-- Target company
-- Target audience
-- Content topics
-- Tone of voice
-- Target social media platforms
+1. **Real Public Benchmark Dataset** — [`data/uci_facebook_metrics.csv`](data/uci_facebook_metrics.csv)
+   - Source: **Moro, S., Rita, P., & Vala, B. (2016)**, *Facebook Metrics*, UCI Machine Learning Repository (ID 368, DOI: `10.24432/C5QK55`).
+   - Scope: `500` real posts published on a Facebook brand page in 2014 (`Photo`, `Status`, `Link`, `Video`), with reach, impressions, likes, comments, shares, and consumptions.
+   - Limitation: Covers Facebook only and does not include caption text or hashtags.
+2. **Simulated LearnHub Academy Prototype Dataset** — [`data/learnhub_simulated_social_analytics.csv`](data/learnhub_simulated_social_analytics.csv)
+   - Explicitly flagged with `is_simulated=True` and `data_origin="SIMULATED_PROTOTYPE"` plus warning banners in the UI.
+   - Scope: `2,400` synthetic multi-platform EdTech posts (`LinkedIn`, `Instagram`, `Facebook`, `X (Twitter)`) created strictly to demonstrate cross-platform NLP + ML scheduling workflows. **Never presented as actual LearnHub Academy historical metrics.**
+3. **User-Uploaded CSV Support & Template** — [`data/socialpulse_upload_template.csv`](data/socialpulse_upload_template.csv)
+   - Downloadable CSV template and in-app schema table supporting custom real-world social exports.
 
-## 🚀 Key Features
+### Leakage Prevention & Evaluation Protocol
+* **Strictly Pre-Publish Features (`X`)**: Platform, topic, content format, tone, audience, cyclical hour/weekday encodings, sponsored flag, follower baseline (`log_follower_count`), and caption/hashtag text statistics + TF-IDF SVD components.
+* **Excluded Outcome Columns**: `impressions`, `reach`, `likes`, `comments`, `shares`, `saves`, `clicks`, and `total_interactions` are **never** included as input features.
+* **Chronological Train/Test Split**: Models are trained on the earliest 80% of posts and evaluated on the latest 20% future holdout window (plus `TimeSeriesSplit` cross-validation on training data), with virality tier thresholds computed strictly on the training fold.
 
-- 📅 7-day social media calendar generation
-- ✍️ Platform-specific caption generation
-- 🎭 Multiple tones: Professional, Friendly, Motivational, Promotional
-- #️⃣ Topic-based hashtag generation
-- 🎨 DALL-E / Midjourney-ready image prompts
-- 🔍 Automated character-limit auditing
-- ⏰ Recommended posting times
-- ✏️ Interactive caption editing
-- 📥 CSV and JSON calendar export
-- 🚀 Simulated publishing queue
-- 🔌 Social media API integration proposal
-- 🧪 Automated unit testing with pytest
+---
 
-## 🌐 Supported Platforms
-
-| Platform | Character Limit |
-|---|---:|
-| LinkedIn | 3,000 |
-| Instagram | 2,200 |
-| Facebook | 5,000 |
-| X (Twitter) | 280 |
-
-## 🏗️ Project Architecture
+## 🏗️ System Architecture
 
 ```text
-Campaign Input
-      ↓
-Content Generation Engine
-      ↓
-Platform-Specific Formatting
-      ↓
-Hashtag & Posting-Time Generation
-      ↓
-Image Prompt Generation
-      ↓
-Character Limit Audit
-      ↓
-Interactive Streamlit Dashboard
-      ↓
-CSV / JSON Export
-      ↓
-Publishing Queue Proposal
+[Data Sources: UCI Facebook Metrics | LearnHub Simulated CSV | User Upload CSV]
+                                      │
+                                      ▼
+           [src/analytics/data_pipeline.py: Validation & Feature Engineering]
+                                      │
+          ┌───────────────────────────┼───────────────────────────┐
+          ▼                           ▼                           ▼
+[src/analytics/eda.py]     [src/analytics/models.py]   [src/analytics/recommender.py]
+- KPI & Trend Analysis     - Ridge / RF / HistGBR      - 168-Slot Time Optimizer
+- Empirical Bayes Heatmap  - LogReg / RF / HistGBC     - What-If Lever Simulator
+- K-Means Archetypes       - Permutation Importance    - 7-Day AI Strategy Mix
+          │                           │                           │
+          └───────────────────────────┼───────────────────────────┘
+                                      ▼
+               [src/social_media_scheduler/engine.py + ui.py]
+              (Preserved 7-Day Scheduler + Live ML Enrichment)
+                                      │
+                                      ▼
+                   [src/app.py: 6-Tab SocialPulse AI Dashboard]
+```
+
+---
+
+## ⚡ Setup & Running
+
+1. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Run all automated unit & integration tests**:
+   ```bash
+   python -m pytest tests/ -v
+   ```
+3. **Launch the interactive SocialPulse AI dashboard**:
+   ```bash
+   streamlit run src/app.py
+   ```

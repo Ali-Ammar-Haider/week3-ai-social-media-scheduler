@@ -321,9 +321,15 @@ class SocialMediaSchedulerEngine:
             
             # Combine caption and hashtags for final audit
             full_post_text = f"{caption}\n\n{hashtags}"
-            char_count = len(full_post_text)
-            
             limit = self.platform_limits.get(platform, 3000)
+
+            # Enforce strict X (Twitter) combined limit when custom inputs are long
+            if platform == "X (Twitter)" and len(full_post_text) > limit:
+                max_cap_len = max(0, limit - len(hashtags) - 5)
+                caption = caption[:max_cap_len].rstrip() + "..."
+                full_post_text = f"{caption}\n\n{hashtags}"
+
+            char_count = len(full_post_text)
             meets_limit = char_count <= limit
 
             calendar.append({
@@ -340,11 +346,121 @@ class SocialMediaSchedulerEngine:
 
         return pd.DataFrame(calendar)
 
+    def enrich_calendar_with_predictions(
+        self,
+        calendar_df: pd.DataFrame,
+        model_suite: Any,
+        historical_df: pd.DataFrame,
+        audience: str = "University Students",
+        tone: str = "Professional",
+        content_type: str = "Carousel",
+    ) -> pd.DataFrame:
+        """Append ML-predicted engagement estimates and data-driven posting windows to a 7-day calendar."""
+        from src.analytics.models import predict_posts_batch
+        from src.analytics.recommender import recommend_best_posting_times
+
+        out = calendar_df.copy()
+        if out.empty:
+            return out
+
+        default_hours = {
+            "Instagram": 18,
+            "Facebook": 14,
+            "LinkedIn": 9,
+            "X (Twitter)": 13,
+        }
+
+        posts = []
+        for _, row in out.iterrows():
+            plat = str(row["Platform"])
+            posts.append(
+                {
+                    "day_of_week": row["Day"],
+                    "post_hour": default_hours.get(plat, 12),
+                    "platform": plat,
+                    "topic": row["Topic"],
+                    "content_type": content_type,
+                    "tone": tone,
+                    "target_audience": audience,
+                    "caption_text": row["Caption"],
+                    "hashtags": row["Hashtags"],
+                }
+            )
+
+        preds = predict_posts_batch(posts, model_suite)
+        out["Predicted Engagement (%)"] = [p["predicted_engagement_rate"] for p in preds]
+        out["Prediction Range (%)"] = [f"{p['confidence_low']:.2f} - {p['confidence_high']:.2f}" for p in preds]
+        out["Predicted Tier"] = [p["predicted_tier"] for p in preds]
+
+        ml_slots = []
+        for p in posts:
+            top_slot = recommend_best_posting_times(p, model_suite, historical_df, top_k=1)
+            if not top_slot.empty:
+                r = top_slot.iloc[0]
+                ml_slots.append(f"{r['Day']} {r['Time Slot']} ({r['Predicted Engagement (%)']:.2f}% est.)")
+            else:
+                ml_slots.append("N/A")
+        out["ML Optimal Slot"] = ml_slots
+        return out
+
+    def rescore_captions(
+        self,
+        calendar_df: pd.DataFrame,
+        edited_captions: Dict[int, str],
+        model_suite: Optional[Any] = None,
+        audience: str = "University Students",
+        tone: str = "Professional",
+        content_type: str = "Carousel",
+    ) -> pd.DataFrame:
+        """Recompute character-limit audits and live ML predictions for edited captions."""
+        out = calendar_df.copy()
+        if out.empty:
+            return out
+
+        out["Caption"] = [edited_captions.get(i, row["Caption"]) for i, row in out.iterrows()]
+        out["Char Count"] = [len(f"{row['Caption']}\n\n{row['Hashtags']}") for _, row in out.iterrows()]
+        out["Meets Limit"] = [
+            row["Char Count"] <= self.platform_limits.get(row["Platform"], 3000)
+            for _, row in out.iterrows()
+        ]
+
+        if model_suite is not None:
+            from src.analytics.models import predict_posts_batch
+
+            default_hours = {
+                "Instagram": 18,
+                "Facebook": 14,
+                "LinkedIn": 9,
+                "X (Twitter)": 13,
+            }
+            posts = []
+            for _, row in out.iterrows():
+                plat = str(row["Platform"])
+                posts.append(
+                    {
+                        "day_of_week": row["Day"],
+                        "post_hour": default_hours.get(plat, 12),
+                        "platform": plat,
+                        "topic": row["Topic"],
+                        "content_type": content_type,
+                        "tone": tone,
+                        "target_audience": audience,
+                        "caption_text": row["Caption"],
+                        "hashtags": row["Hashtags"],
+                    }
+                )
+            preds = predict_posts_batch(posts, model_suite)
+            out["Predicted Engagement (%)"] = [p["predicted_engagement_rate"] for p in preds]
+            out["Prediction Range (%)"] = [f"{p['confidence_low']:.2f} - {p['confidence_high']:.2f}" for p in preds]
+            out["Predicted Tier"] = [p["predicted_tier"] for p in preds]
+
+        return out
+
     def get_info(self) -> Dict[str, str]:
         """Return developer and status details for registry sync."""
         return {
             "developer": self.developer,
             "status": self.status,
-            "version": "Phase 2 (AI Simulated)",
-            "description": "7-Day AI-Simulated Social Media Scheduler & Content Planner"
+            "version": "SocialPulse AI v2.0 (ML + Analytics)",
+            "description": "AI-Powered Social Media Analytics, Engagement Prediction & 7-Day Scheduler"
         }
